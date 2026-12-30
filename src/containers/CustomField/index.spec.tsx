@@ -86,7 +86,7 @@ describe("CustomField slider", () => {
     );
   });
 
-  // BUG: spec says an SDK init failure shows the failure screen; init().then has no catch, so nothing is shown (blank field, unhandled rejection).
+  // Known bug MKT-19732, checked live by e2e test B-14: init().then has no catch, so the field stays blank.
   it.skip("shows the failure screen when SDK init fails", async () => {
     vi.mocked(ContentstackAppSDK.init).mockRejectedValue(
       new Error("init failed")

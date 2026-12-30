@@ -23,14 +23,17 @@ it("renders its children when nothing throws", () => {
   expect(screen.getByText("fine")).toBeInTheDocument();
 });
 
-// BUG: componentDidCatch rethrows (throw new Error(errorInfo)), so the "Something went wrong." fallback never stays on screen; the error escapes to the root.
-it.skip("shows the failure screen when a child throws", () => {
-  render(
-    <ErrorBoundary>
-      <Boom />
-    </ErrorBoundary>
-  );
-  expect(screen.getByText("Something went wrong.")).toBeInTheDocument();
+// Known bug MKT-19732: componentDidCatch throws again, so the failure screen is removed.
+// The day it is fixed this test goes red: replace it with a check that the screen is shown.
+it("known bug MKT-19732: a child error removes the failure screen", () => {
+  expect(() =>
+    render(
+      <ErrorBoundary>
+        <Boom />
+      </ErrorBoundary>
+    )
+  ).toThrow();
+  expect(screen.queryByText("Something went wrong.")).not.toBeInTheDocument();
 });
 
 it("reports a child error to Datadog", () => {
