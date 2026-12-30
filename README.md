@@ -1,10 +1,10 @@
 # Marketplace Progress Bar App
 
-[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](https://opensource.org/licenses/ISC)
-[![TypeScript](https://img.shields.io/badge/TypeScript-4.5.2-blue.svg)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![TypeScript](https://img.shields.io/badge/TypeScript-4.9.5-blue.svg)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18.3.1-blue.svg)](https://reactjs.org/)
-[![Vite](https://img.shields.io/badge/Vite-4.4.5-646CFF.svg)](https://vitejs.dev/)
-[![Material-UI](https://img.shields.io/badge/Material--UI-5.14.2-0081CB.svg)](https://mui.com/)
+[![Vite](https://img.shields.io/badge/Vite-7-646CFF.svg)](https://vitejs.dev/)
+[![Material-UI](https://img.shields.io/badge/Material--UI-5.18.0-0081CB.svg)](https://mui.com/)
 
 A modern, customizable progress bar component designed for Contentstack marketplace applications. This app provides an intuitive slider interface that allows Contentstack users (developers, content managers, and content creators) to set and track progress values within their content entries using a custom field.
 
@@ -29,7 +29,6 @@ This app is designed to be installed and used within your Contentstack stack as 
    - Edit the content type where you want to add progress tracking
    - Add a new custom field
    - Select "Progress Bar App" as the field type
-   - Configure the field settings as needed
 
 3. **Start Using**
    - Create or edit content entries
@@ -42,7 +41,7 @@ If you're a developer looking to contribute or customize this app:
 
 #### Prerequisites
 
-- Node.js (version 16 or higher)
+- Node.js 24 (the version CI uses)
 - npm or yarn package manager
 - Contentstack account (for testing)
 
@@ -51,7 +50,7 @@ If you're a developer looking to contribute or customize this app:
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/contentstack-expert-services/marketplace-progressbar-app.git
+   git clone https://github.com/contentstack/marketplace-progressbar-app.git
    cd marketplace-progressbar-app
    ```
 
@@ -68,7 +67,7 @@ If you're a developer looking to contribute or customize this app:
    ```
 
 4. **Open your browser**
-   Navigate to `http://localhost:3000` to see the application running.
+   The app is served at `http://localhost:3000`. The page stays blank there: the field only renders inside Contentstack, at `/#/custom-field`.
 
 ## 🛠️ Development
 
@@ -89,10 +88,10 @@ This project has been migrated from Create React App to Vite for faster developm
 
 #### Testing
 
-- `npm test` - Run tests in watch mode with Vitest
-- `npm run test:ui` - Run tests with Vitest UI interface
-- `npm run test:run` - Run tests once (CI mode)
-- `npm run test:coverage` - Run tests with coverage report
+- `npm test` - Run tests once with Vitest
+- `npm run test:watch` - Run tests in watch mode
+- `npm run test:ui` - Run tests with the Vitest UI (needs `@vitest/ui`, which is not in `package.json`)
+- `npm run test:coverage` - Run tests with coverage (fails under 90%)
 
 #### E2E Testing
 
@@ -131,8 +130,11 @@ src/
 Create a `.env` file in the root directory for local development:
 
 ```env
-# Add your environment variables here
-VITE_APP_TITLE=Marketplace Progress Bar App
+# Datadog error tracking
+VITE_DATADOG_RUM_APPLICATION_ID=
+VITE_DATADOG_RUM_CLIENT_TOKEN=
+VITE_DATADOG_RUM_SITE=
+VITE_DATADOG_RUM_SERVICE=
 ```
 
 ### Vite Configuration
@@ -149,7 +151,7 @@ The project uses Vite with the following key configurations:
 
 - **Framework**: Vitest
 - **Testing Library**: React Testing Library
-- **Coverage**: Istanbul for coverage reports
+- **Coverage**: V8 (`@vitest/coverage-v8`), fails under 90%
 
 ### E2E Testing
 
@@ -200,8 +202,8 @@ Once the Progress Bar App is installed in your Contentstack stack:
 
    - The slider shows a visual representation of completion
    - Values range from 0% (not started) to 100% (completed)
-   - The current value is displayed above the slider
-   - Changes are saved automatically as you move the slider
+   - The current value appears above the slider while you hover over, focus or drag it
+   - Moving the slider updates the field; save the entry to keep the change
 
 3. **Best Practices**
    - Use consistent progress values across your team
@@ -222,21 +224,6 @@ Once the Progress Bar App is installed in your Contentstack stack:
 
 3. Configure the app in your Contentstack stack
 
-#### Environment-Specific Builds
-
-For different environments, you can create environment-specific build scripts:
-
-```bash
-# Development build
-npm run build:dev
-
-# Staging build
-npm run build:staging
-
-# Production build
-npm run build:prod
-```
-
 ## 🤝 Contributing
 
 We welcome contributions! Please follow these guidelines:
@@ -244,19 +231,14 @@ We welcome contributions! Please follow these guidelines:
 ### Development Workflow
 
 1. **Fork the repository**
-2. **Create a feature branch** following the naming convention:
-
-   ```
-   feature/ESI-XXXX-descriptive-name
-   bugfix/ESI-XXXX-descriptive-name
-   hotfix/ESI-XXXX-descriptive-name
-   ```
+2. **Create a feature branch** from `main` (see the naming convention below)
 
 3. **Make your changes**
 4. **Run tests and linting**:
 
    ```bash
-   npm run precommit
+   npm test
+   npm run precommit   # Prettier and ESLint fixes
    ```
 
 5. **Commit your changes** with a clear commit message
@@ -271,17 +253,7 @@ We welcome contributions! Please follow these guidelines:
 
 ### Branch Naming Convention
 
-Branches must follow this pattern:
-
-```
-^(feature|bugfix|hotfix)/ESI-[0-9]+-[a-z0-9-]{5,30}$
-```
-
-Examples:
-
-- `feature/ESI-1234-add-new-progress-theme`
-- `bugfix/ESI-5678-fix-slider-value-persistence`
-- `hotfix/ESI-9999-critical-security-fix`
+The pre-commit hook checks the branch name against the `validate-branch-name` pattern in `package.json`: a type, a ticket reference and a short lower-case description, for example `feature/<ticket>-fix-slider-value`.
 
 ## 🐛 Troubleshooting
 
@@ -298,8 +270,8 @@ npm install
 **Issue**: Tests failing
 
 ```bash
-# Clear test cache
-npm run test:run -- --reporter=verbose
+# Show each test's result
+npm test -- --reporter=verbose
 ```
 
 **Issue**: Build errors
